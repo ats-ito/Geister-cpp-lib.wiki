@@ -35,17 +35,23 @@ public:
             auto& unit = game.allUnit()[i];
             if(unit.y == 5 && (unit.x == 0 || unit.x == 5))
                 //赤確定
-                redList.push_back(unit.name);
+                redList.push_back(std::toupper(unit.name));
         }
         // if(before.direct == Direction::North)
         //     expect[beforeHand.unit.name - 'a'] += 0.1;
     }
 
     virtual std::string decideHand(std::string res){
+
         Hand beforeHand = game.diff(Geister(res));
         updateRate(beforeHand);
+        game = Geister(res);
 
-        game.move(beforeHand);
+        game.printBoard();
+        std::cout << beforeHand << std::endl;
+        for(auto r : redList){
+            std::cout << r << std::endl;
+        }
     
         // 合法手の列挙と着手の初期化
         auto legalMoves = game.getLegalMove1st();
@@ -61,18 +67,24 @@ public:
             Geister tmp = game;
             tmp.move(legalMoves[i]);
 
-            for(std::string p : pattern){// 相手のコマのパターン全部のリスト
-                for(auto r : redList){// 赤と断定したコマの名前のリスト
-                    if(p.find(r) != std::string::npos){// 赤と断定したコマが含まれているパターンを探す
-                        children.emplace_back(tmp, p);
-                        break;
+            if(redList.empty()){
+                children.emplace_back(tmp);
+            }
+            else{
+                for(std::string p : pattern){// 相手のコマのパターン全部のリスト
+                    for(auto r : redList){// 赤と断定したコマの名前のリスト
+                        if(p.find(r) != std::string::npos){// 赤と断定したコマが含まれているパターンを探す
+                            children.emplace_back(tmp, p);
+                            break;
+                        }
                     }
                 }
-            }        
+            }
         }
+        std::cout << children.size() << std::endl;
         // 規定回数のプレイアウトを実行
-        for(size_t i = 0; i < playoutCount; ++i){
-            rewards[i % children.size()] += children[i % children.size()].run();// プレイアウトの実行と結果の加算（勝：＋１，敗：－１，引分：０）
+        for(size_t i = 0; i < legalMoves.size(); ++i){
+            rewards[i] += children[i].run(playoutCount);// プレイアウトの実行と結果の加算（勝：＋１，敗：－１，引分：０）
         }
         // 最大勝率の手を探す
         double maxReward = rewards[0];
