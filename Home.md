@@ -18,8 +18,10 @@ class EP: public Player{
 
     std::array<double, 70> expect;
 
+    std::vector<char> redList;
+
 public:
-    EP(): mt(rd()), expect()
+    EP(): mt(rd()), expect(), redList()
     {
     }
 
@@ -29,8 +31,14 @@ public:
     }
 
     void updateRate(Hand before){
-        if(before.direct == Direction::North)
-            expect[beforeHand.unit.name - 'a'] += 0.1;
+        for(int i = 8; i < 16; ++i){
+            auto& unit = game.allUnit()[i];
+            if(unit.y == 5 && (unit.x == 0 || unit.x == 5))
+                //赤確定
+                redList.push_back(unit.name);
+        }
+        // if(before.direct == Direction::North)
+        //     expect[beforeHand.unit.name - 'a'] += 0.1;
     }
 
     virtual std::string decideHand(std::string res){
@@ -38,10 +46,6 @@ public:
         updateRate(beforeHand);
 
         game.move(beforeHand);
-
-        std::vector<char> redList;
-        //赤確定
-        redList.push_back(game.allUnit()[i].name);
     
         // 合法手の列挙と着手の初期化
         auto legalMoves = game.getLegalMove1st();
@@ -57,10 +61,10 @@ public:
             Geister tmp = game;
             tmp.move(legalMoves[i]);
 
-            for(auto p : pattern){// 相手のコマのパターン全部のリスト
+            for(std::string p : pattern){// 相手のコマのパターン全部のリスト
                 for(auto r : redList){// 赤と断定したコマの名前のリスト
-                    if(p.find(r) != std::npos){// 赤と断定したコマが含まれているパターンを探す
-                        children.emplace_back(tmp，p);
+                    if(p.find(r) != std::string::npos){// 赤と断定したコマが含まれているパターンを探す
+                        children.emplace_back(tmp, p);
                         break;
                     }
                 }
@@ -78,7 +82,7 @@ public:
                 action = legalMoves[i];
             }
         }
-
+        game.move(action);
         return action;
     }
 };
