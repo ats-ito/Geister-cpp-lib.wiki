@@ -1,4 +1,5 @@
 Welcome to the Geister-cpp-lib wiki!
+```
 #include "player.hpp"
 #include "random.hpp"
 #include "simulator.hpp"
@@ -81,3 +82,4 @@ public:
         return action;
     }
 };
+```
